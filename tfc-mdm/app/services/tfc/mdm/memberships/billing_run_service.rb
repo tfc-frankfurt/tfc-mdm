@@ -49,15 +49,15 @@ module Tfc
             .order(active_from: :desc)
             .all.map { |m| Tfc::Mdm::Memberships::BillingRunService::Membership.new(membership: m) }
 
-            unbilled_memberships.select do |m|
-              invoices = m.invoices.for_year(year)
-              return true if invoices.empty?
+          unbilled_memberships.select do |m|
+            invoices = m.invoices.for_year(year)
+            next true if invoices.empty?
 
-              # get shipping date ranges from all invoices
-              shipping_date_ranges = invoices.map { |i| i.shipping_date..i.shipping_end_date }
-              # check if the membership has any days outside of the shipping date ranges
-              m.days_active_in_year(year).any? { |d| shipping_date_ranges.none? { |r| r.cover?(d) } }
-            end
+            # get shipping date ranges from all invoices
+            shipping_date_ranges = invoices.map { |i| i.shipping_date..i.shipping_end_date }
+            # check if the membership has any days outside of the shipping date ranges
+            next m.days_active_in_year(year).any? { |d| shipping_date_ranges.none? { |r| r.cover?(d) } }
+          end
         end
 
         def year

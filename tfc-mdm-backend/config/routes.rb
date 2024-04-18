@@ -7,9 +7,6 @@ Tfc::Mdm::Backend::Engine.routes.draw do
 
   resources :establishments
   resources :branches
-  resources :clubs do
-    get :autocomplete, on: :collection
-  end
   resources :membership_agreements
   resources :membership_cancellations
   resources :people do
@@ -28,6 +25,16 @@ Tfc::Mdm::Backend::Engine.routes.draw do
       post :reposition, on: :member
       post :toggle_published, on: :member
     end
+  end
+
+  namespace :clubs do
+    resources :bank_details
+    resources :clubs
+      get :autocomplete, on: :collection
+    end
+    resources :email_addresses
+    resources :phone_numbers
+    resources :social_media
   end
 
   namespace :memberships do

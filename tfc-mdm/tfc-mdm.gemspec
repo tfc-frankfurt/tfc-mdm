@@ -16,9 +16,10 @@ Gem::Specification.new do |s|
 
   s.files = Dir["{app,config,db,lib}/**/*", "MIT-LICENSE", "Rakefile", "README.rdoc"]
 
-  s.add_dependency "rails", ">= 6.1"
+  s.add_dependency "rails", "~> 7.0"
   s.add_dependency "acts_as_list"
   s.add_dependency "acts_as_published"
+  s.add_dependency "bgit-accounting"
   s.add_dependency "bgit-invoicing"
   s.add_dependency "cmor-translations"
   s.add_dependency "coffee-rails"
@@ -33,6 +34,9 @@ Gem::Specification.new do |s|
   s.add_dependency "simple_form-fake_inputs"
   s.add_dependency "simple_form-polymorphic_associations"
   s.add_dependency "timeline_events"
+  s.add_dependency "wicked_pdf"
+  s.add_dependency "wkhtmltopdf-binary"
+  s.add_development_dependency "pdf-reader"
   
   s.add_development_dependency "bcrypt"
   s.add_development_dependency "guard-bundler"

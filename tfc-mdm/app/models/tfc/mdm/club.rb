@@ -9,6 +9,10 @@ module Tfc
       friendly_id :name, use: [:slugged]
 
       belongs_to :establishment
+      has_many :bank_details, class_name: "Tfc::Mdm::Clubs::BankDetail", dependent: :destroy
+      has_many :email_addresses, class_name: "Tfc::Mdm::Clubs::EmailAddress", dependent: :destroy
+      has_many :phone_numbers, class_name: "Tfc::Mdm::Clubs::PhoneNumber", dependent: :destroy
+      has_many :social_media, class_name: "Tfc::Mdm::Clubs::SocialMedium", dependent: :destroy
       has_many :membership_agreements, dependent: :restrict_with_error
       has_many :membership_cancellations, dependent: :restrict_with_error
       has_many :branches, dependent: :restrict_with_error

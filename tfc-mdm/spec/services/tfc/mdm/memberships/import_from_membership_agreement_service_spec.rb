@@ -32,6 +32,8 @@ RSpec.describe Tfc::Mdm::Memberships::ImportFromMembershipAgreementService, type
       it { expect { subject.perform }.to change { Tfc::Mdm::Memberships::Event.terminations.count }.from(0).to(1) }
       it { expect { subject.perform }.to change { Tfc::Mdm::Memberships::EventType.pluck(:identifier) }.from([]).to(["agreement", "termination"]) }
       it { expect { subject.perform }.to change { User.count }.by(1) }
+      it { expect { subject.perform }.to change { Bgit::Accounting::Accounting::Account.assets.count }.by(1) }
+      it { expect { subject.perform }.to change { Bgit::Accounting::Accounting::Account.liabilities.count }.by(1) }
     end
   end
 end

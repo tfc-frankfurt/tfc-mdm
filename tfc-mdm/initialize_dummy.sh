@@ -50,6 +50,13 @@ rails cmor_core_settings:install:migrations
 # Setup cmor_translations
 rails cmor_translations:install:migrations
 
+# Setup keepr
+rails generate keepr:migration
+
+# Setup bgit-accounting
+rails generate bgit:accounting:install
+rails bgit_accounting:install:migrations
+
 # Setup bgit-invoicing
 rails generate bgit:invoicing:install
 rails bgit_invoicing:install:migrations

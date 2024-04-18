@@ -63,6 +63,18 @@ de:
       tfc/mdm/club:
         one: Verein
         other: Vereine
+      tfc/mdm/clubs/bank_detail:
+        one: Bankverbindung
+        other: Bankverbindungen
+      tfc/mdm/clubs/email_address:
+        one: E-Mail-Adresse
+        other: E-Mail-Adressen
+      tfc/mdm/clubs/phone_number:
+        one: Telefonnummer
+        other: Telefonnummern
+      tfc/mdm/clubs/social_medium:
+        one: Social Medium
+        other: Social Media
       tfc/mdm/establishment:
         one: Gründung
         other: Gründungen
@@ -110,6 +122,7 @@ de:
         name: Name
         happened_at: Zeitpunkt
         identifier: Bezeichner
+        uuid: UUID
         created_at: Erstellt am
         updated_at: Aktualisiert am
       tfc/mdm/achievements/achievement:
@@ -175,6 +188,38 @@ de:
         establishment: Gründung
         logo: Logo
         slug: Slug
+        tax_number: Steuernummer
+        vat_identifier: USt-ID
+      tfc/mdm/clubs/bank_detail:
+        <<: *shared
+        account_holder: Kontoinhaber
+        bank_name: Bank
+        bic: BIC
+        club_id: Verein
+        club: Verein
+        iban: IBAN
+        note: Notiz
+        role: Rolle
+      tfc/mdm/clubs/email_address:
+        <<: *shared
+        club_id: Verein
+        club: Verein
+        email: E-Mail
+        role: Rolle
+      tfc/mdm/clubs/phone_number:
+        <<: *shared
+        club_id: Verein
+        club: Verein
+        number: Telefon
+        role: Rolle
+      tfc/mdm/clubs/social_medium:
+        <<: *shared
+        club_id: Verein
+        club: Verein
+        handle: Handle
+        platform: Plattform
+        role: Rolle
+        url: URL
       tfc/mdm/create_person_from_membership_agreement_service:
         <<: *shared
         membership_agreement_id: Anmeldung
