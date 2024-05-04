@@ -16,7 +16,7 @@ module Tfc
           private
 
           def permitted_params
-            params.require(:email_address).permit()
+            params.require(:clubs_email_address).permit()
           end
         end
       end

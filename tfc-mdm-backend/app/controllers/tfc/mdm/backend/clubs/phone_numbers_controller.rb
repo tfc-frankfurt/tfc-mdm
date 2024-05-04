@@ -16,7 +16,7 @@ module Tfc
           private
 
           def permitted_params
-            params.require(:phone_number).permit()
+            params.require(:clubs_phone_number).permit()
           end
         end
       end

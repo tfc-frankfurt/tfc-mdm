@@ -5,7 +5,7 @@ module Tfc
         extend ActiveSupport::Concern
 
         included do
-          after_initialize :set_uuid, if: -> { new_record? }
+          after_initialize :set_uuid
           validates :uuid, presence: true, uniqueness: true
         end
 

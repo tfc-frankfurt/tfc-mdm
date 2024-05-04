@@ -130,6 +130,7 @@ PATH
     tfc-mdm (0.0.1)
       acts_as_list
       acts_as_published
+      bgit-accounting
       bgit-invoicing
       cmor-translations
       coffee-rails

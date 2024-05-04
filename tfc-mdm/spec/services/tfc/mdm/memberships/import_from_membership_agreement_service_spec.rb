@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe Tfc::Mdm::Memberships::ImportFromMembershipAgreementService, type: :service do
   describe "basic usage" do
-    let(:tfc_mdm_club) { create(:tfc_mdm_club) }
+    let(:tfc_mdm_club) { create(:tfc_mdm_clubs_club) }
     let(:tfc_mdm_memberships_category) { create(:tfc_mdm_memberships_category, club: tfc_mdm_club, identifier: "active") }
     let(:membership_agreement) { create(:tfc_mdm_membership_agreement, club: tfc_mdm_club) }
     let(:membership_cancellation) { create(:tfc_mdm_membership_cancellation, membership_agreement: membership_agreement) }

@@ -6,3 +6,83 @@
   = t.timestamp :happened_at
   = t.timestamp :effective_at
   = t.timestamps
+  = t.column :actions do |resource|
+    - capture_haml do
+      .btn-group
+        = link_to([tfc_mdm_backend, resource], class: 'btn btn-primary btn-xs') do
+          %i.fa.fa-eye
+          = t('.show')
+        = link_to([tfc_mdm_backend, :edit, resource], class: 'btn btn-secondary btn-xs') do
+          %i.fa.fa-pen
+          = t('.edit')
+        = link_to([tfc_mdm_backend, resource], class: 'btn btn-danger btn-xs', method: :delete, 'data-confirm': I18n.t('administrador.controller.confirmations.destroy')) do
+          %i.fa.fa-fire
+          = t('.destroy')
+
+%h3= Bgit::Accounting::Accounting::Journal.model_name.human(count: :other)
+
+- paid = resource.postings.credits.joins(:keepr_account).where(keepr_account: { number: "1200"}).sum(&:amount)
+- claimed = resource.postings.credits.joins(:keepr_account).where(keepr_account: { number: "4000"}).sum(&:amount)
+- balance = paid - claimed
+
+.card.mb-4{ class: "border-#{balance.negative? ? 'danger' : 'success'}" }
+  .card-body
+    %span.text-danger= claimed
+    %span= "-"
+    %span.text-success= paid
+    %span= "="
+    %span.text-primary= balance
+
+= collection_table(collection: resource.journals) do |t|
+  = t.id
+  = t.column :date
+  = t.association :bank_transfer do |resource|
+    - capture_haml do
+      - if resource.bank_transfer.present?
+        = link_to([bgit_accounting, resource.bank_transfer], class: "btn btn-xs btn-secondary") do
+          %i.fas.fa-eye
+  = t.association :voucher do |resource|
+    - capture_haml do
+      - if resource.voucher.present?
+        = link_to([bgit_accounting, resource.voucher], class: "btn btn-xs btn-secondary") do
+          %i.fas.fa-eye
+  = t.association :debit_postings, label_method: :human do |resource|
+    - capture_haml do
+      .text-right
+        - resource.keepr_postings.debits.each do |posting|
+          = link_to([bgit_accounting, :edit, posting.becomes(Bgit::Accounting::Accounting::Posting)], class: 'btn btn-xs btn-link') do
+            %i.fas.fa-edit
+          = link_to([bgit_accounting, posting.becomes(Bgit::Accounting::Accounting::Posting)]) do
+            %span.badge.badge-primary
+              = posting.human
+  = t.money :amount do |resource|
+    - capture_haml do
+      %i.fas.fa-minus
+      = humanized_money_with_symbol(resource.amount)
+      %i.fas.fa-arrow-right
+  = t.association :credit_postings, label_method: :human do |resource|
+    - capture_haml do
+      - resource.keepr_postings.credits.each do |posting|
+        = link_to([bgit_accounting, posting.becomes(Bgit::Accounting::Accounting::Posting)]) do
+          %span.badge.badge-primary
+            = posting.human
+        = link_to([bgit_accounting, :edit, posting.becomes(Bgit::Accounting::Accounting::Posting)], class: 'btn btn-xs btn-link') do
+          %i.fas.fa-edit
+  = t.column :number
+  = t.column :subject
+  = t.association :accountable, label_method: :human
+  = t.column :permanent
+  = t.column :note
+  = t.timestamps
+  = t.column :actions do |resource|
+    - capture_haml do
+      .btn-group
+        = link_to([bgit_accounting, resource.becomes(Bgit::Accounting::Accounting::Journal)], class: 'btn btn-primary btn-xs') do
+          %i.fa.fa-eye
+          = t('.show')
+        = link_to([bgit_accounting, :edit, resource.becomes(Bgit::Accounting::Accounting::Journal)], class: 'btn btn-secondary btn-xs') do
+          %i.fa.fa-pen
+          = t('.edit')
+        = link_to([bgit_accounting, resource.becomes(Bgit::Accounting::Accounting::Journal)], class: 'btn btn-danger btn-xs', method: :delete, 'data-confirm': I18n.t('administrador.controller.confirmations.destroy')) do
+          %i.fa.fa-fire
+          = t('.destroy')

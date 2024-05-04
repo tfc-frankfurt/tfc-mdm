@@ -1,12 +1,12 @@
 require "rails_helper"
 
-RSpec.describe "/de/vereine", type: :feature do
-  let(:base_path) { "/de/vereine" }
+RSpec.describe "/de/vereine/vereine", type: :feature do
+  let(:base_path) { "/de/vereine/vereine" }
 
   # List
-  describe "GET /de/vereine" do
+  describe "GET /de/vereine/vereine" do
     let(:index_path) { base_path }
-    let(:club) { create(:tfc_mdm_club) }
+    let(:club) { create(:tfc_mdm_clubs_club) }
 
     before(:each) { club }
 
@@ -18,9 +18,9 @@ RSpec.describe "/de/vereine", type: :feature do
   end
 
   # Show
-  describe "GET /de/vereine/:id" do
+  describe "GET /de/vereine/vereine/:id" do
     let(:show_path) { "#{base_path}/#{club.to_param}" }
-    let(:club) { create(:tfc_mdm_club) }
+    let(:club) { create(:tfc_mdm_clubs_club) }
 
     before(:each) { club }
 

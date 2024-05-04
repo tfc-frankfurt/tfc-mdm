@@ -2,22 +2,22 @@
 
 require "rails_helper"
 
-RSpec.describe "/de/backend/vereinsstammdaten/branches", type: :feature do
-  let(:resource_class) { Tfc::Mdm::Branch }
-  let(:resource) { create(:tfc_mdm_branch) }
-  let(:resources) { create_list(:tfc_mdm_branch, 3) }
+RSpec.describe "/de/backend/vereinsstammdaten/clubs/clubs", type: :feature do
+  let(:resource_class) { Tfc::Mdm::Clubs::Club }
+  let(:resource) { create(:tfc_mdm_clubs_club) }
+  let(:resources) { create_list(:tfc_mdm_clubs_club, 3) }
 
-  let(:club) { create(:tfc_mdm_club) }
+  let(:tfc_mdm_establishment) { create(:tfc_mdm_establishment) }
 
   # List
   it { resources; expect(subject).to implement_index_action(self) }
 
   # Create
   it {
-    club
+    tfc_mdm_establishment
     expect(subject).to implement_create_action(self)
       .for(resource_class)
-      .within_form("#new_branch") {
+      .within_form("#new_clubs_club") {
         # fill the needed form inputs via capybara here
         #
         # Example:
@@ -26,14 +26,9 @@ RSpec.describe "/de/backend/vereinsstammdaten/branches", type: :feature do
         #     fill_in 'slider[name]', with: 'My first slider'
         #     check 'slider[auto_start]'
         #     fill_in 'slider[interval]', with: '3'
-        select club.name, from: "branch[club_id]"
-        fill_in "branch[identifier]", with: "branch-1"
-        # fill_in 'branch[name]', with: 'Branch #1'
-        # fill_in 'branch[description]', with: 'This is the main branch.'
-        fill_in "branch[valid_from]", with: Time.zone.now.to_date
-        fill_in "branch[valid_to]",   with: "31.12.9999"
+        select tfc_mdm_establishment.name, from: "clubs_club[establishment_id]"
       }
-      .increasing { Tfc::Mdm::Branch.count }.by(1)
+      .increasing { resource_class.count }.by(1)
   }
 
   # Read
@@ -43,17 +38,17 @@ RSpec.describe "/de/backend/vereinsstammdaten/branches", type: :feature do
   it {
     expect(subject).to implement_update_action(self)
       .for(resource)
-      .within_form(".edit_branch") {
+      .within_form(".edit_clubs_club") {
         # fill the needed form inputs via capybara here
         #
         # Example:
         #
         #     fill_in 'slider[name]', with: 'New name'
-        fill_in "branch[identifier]", with: "branch-2"
+        fill_in "clubs_club[name]", with: "New name"
       }
       .updating
       .from(resource.attributes)
-      .to("identifier" => "branch-2") # Example: .to({ 'name' => 'New name' })
+      .to("name" => "New name") # Example: .to({ 'name' => 'New name' })
   }
 
   # Delete

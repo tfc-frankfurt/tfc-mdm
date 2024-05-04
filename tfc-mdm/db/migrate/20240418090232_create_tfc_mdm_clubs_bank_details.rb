@@ -6,7 +6,6 @@ class CreateTfcMdmClubsBankDetails < ActiveRecord::Migration[7.0]
       t.string :role
       t.string :account_holder
       t.string :bank_name
-      t.string :owner
       t.string :iban
       t.string :bic
       t.text :note

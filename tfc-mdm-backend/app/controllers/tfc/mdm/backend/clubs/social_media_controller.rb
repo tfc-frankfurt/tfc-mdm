@@ -16,7 +16,7 @@ module Tfc
           private
 
           def permitted_params
-            params.require(:social_medium).permit()
+            params.require(:clubs_social_medium).permit()
           end
         end
       end

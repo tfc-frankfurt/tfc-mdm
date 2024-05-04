@@ -14,7 +14,8 @@ module Tfc
           :textfeld,
           :seitenangabe,
           :fusszeile,
-          :additional_css
+          :additional_css,
+          :title
 
         private
 
@@ -28,7 +29,19 @@ module Tfc
         end
 
         def render_pdf!
-          WickedPdf.new.pdf_from_string(html_template, page_size: 'A4')
+          WickedPdf.new.pdf_from_string(
+            html_template,
+            page_size: 'A4',
+            print_media_type: true,
+            margin: {
+              top: 0,
+              bottom: 0,
+              left: 0,
+              right: 0
+            },
+            zoom: 1.33, # fix content not filling whole page
+            dpi: 150
+          )
         end
 
         def html_template
@@ -40,20 +53,26 @@ module Tfc
                 <meta charset="UTF-8" />
                 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
                 <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-                <title>Example Document in DIN 5008</title>
+                <title>#{title}</title>
                 <style>
                   #{css}
                   #{additional_css}
                 </style>
                 <style>
+                @media screen {
                   @page {
-                    size: A4;
-                    margin: 0;
-                  }
-                  body {
-                    margin: 0;
-                  }
-                  @media screen {
+                      size: A4;
+                      margin: 0;
+                    }
+                    body {
+                      margin: 0;
+                      width: 210mm;
+                      height: 297mm;
+                    }
+                    din-5008 {
+                      margin: 0mm auto;
+                    }
+
                     body {
                       background: #e0e0e0;
                       margin: 10mm;
@@ -62,6 +81,12 @@ module Tfc
                       background: white;
                       box-shadow: 0 0.5mm 2mm rgba(0, 0, 0, 0.3);
                       margin: 0mm auto;
+                    }
+                  }
+
+                  @media print {
+                    html {
+                      height: 299mm; /* fix content spanning across two pages */
                     }
                   }
                 </style>

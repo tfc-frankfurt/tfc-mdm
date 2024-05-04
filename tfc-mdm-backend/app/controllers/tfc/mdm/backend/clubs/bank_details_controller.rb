@@ -16,7 +16,7 @@ module Tfc
           private
 
           def permitted_params
-            params.require(:bank_detail).permit()
+            params.require(:clubs_bank_detail).permit(:club_id, :role, :account_holder, :bank_name, :bic, :iban, :note)
           end
         end
       end

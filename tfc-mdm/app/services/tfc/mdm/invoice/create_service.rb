@@ -3,22 +3,40 @@ module Tfc
     module Invoice
       class CreateService < Rao::Service::Base
         class Result < Rao::Service::Result::Base
-          attr_accessor :asset, :voucher, :journal
+          attr_accessor :asset, :voucher, :journal, :asset_html
         end
 
         attr_accessor :invoice
 
         validates :invoice, presence: true
         validates :invoice_number, presence: true
+        validates :invoice_date, presence: true
         validates :recipient_address, presence: true
         validates :sender_address, presence: true
+        validates :bank_detail, presence: true
+        validates :email_address, presence: true
+        validates :phone_number, presence: true
+        validates :website, presence: true
 
         private
 
         def _perform
-          @result.asset = build_asset!
+          @result.asset, @result.asset_html = build_asset!
           @result.voucher = build_voucher
-          # @result.journal = build_journal
+          @result.journal = build_journal
+          @result.voucher.journal = @result.journal
+        end
+
+        def bank_detail
+          @bank_detail ||= invoice.owner.club.primary_bank_detail
+        end
+
+        def email_address
+          @email_address ||= invoice.owner.club.primary_email_address
+        end
+
+        def phone_number
+          @phone_number ||= invoice.owner.club.primary_phone_number
         end
 
         def recipient_address
@@ -29,12 +47,24 @@ module Tfc
           @sender_address ||= invoice.owner.club.addresses.first
         end
 
+        def website
+          @website ||= invoice.owner.club.social_media_website
+        end
+
         def club
           @club ||= invoice.owner.club
         end
 
+        def invoice_date
+          @invoice_date ||= invoice.invoice_date
+        end
+
         def invoice_number
           @invoice_number ||= invoice.invoice_number
+        end
+
+        def membership_number
+          @membership_number ||= invoice.owner.membership_number
         end
 
         def recipient_address_html
@@ -55,22 +85,22 @@ module Tfc
                 <tr>
                   <td width="33%" class="align-top">
                     #{sender_address.line1}
+                    <br />#{sender_address.line2}
                     <br />#{sender_address.street}
                     <br />#{sender_address.zipcode} #{sender_address.city}
-                    <br />Tel.:
-                    <br />a@b.com
-                    <br />www.c.de
+                    <br />Tel: #{phone_number.number}
+                    <br />Mail: #{email_address.email}
+                    <br />Web: #{website.url}
                   </td>
                   <td width="33%" class="align-top">
-                    UstIdNr.:
-                    <br />Steuernummer:
+                  #{%i[vat_identifier tax_number].collect { |attr| "#{club.class.human_attribute_name(attr)}: #{club.send(attr)}" }.join("<br />")}
                   </td>
                   <td width="33%" class="text-right align-top">
                     <span class="text-left">
-                      Jane Doe
-                      <br />Bank
-                      <br />IBAN: DE12 3456 7890 1234 5678 90
-                      <br />BIC: ABCDEF1GHI
+                      #{bank_detail.account_holder}
+                      <br />#{bank_detail.bank_name}
+                      <br />IBAN: #{bank_detail.iban}
+                      <br />BIC: #{bank_detail.bic}
                     </span>
                   </td>
                 </tr>
@@ -103,6 +133,11 @@ module Tfc
                   <td class="text-right">#{invoice_number}</td>
                 </tr>
                 <tr>
+                  <td class="text-right">Mitgliedsnr.:</td>
+                  <td class="text-right">#{membership_number}</td>
+                </tr>
+                <!--
+                <tr>
                   <td class="text-right">Kundennr.:</td>
                   <td class="text-right"></td>
                 </tr>
@@ -110,17 +145,18 @@ module Tfc
                   <td class="text-right">Kunden-USt-IdNr.:</td>
                   <td class="text-right"></td>
                 </tr>
+                -->
                 <tr>
                   <td class="text-right">Datum:</td>
-                  <td class="text-right"></td>
+                  <td class="text-right">#{invoice_date}</td>
                 </tr>
                 <tr>
                   <td class="text-right">Leistungszeitraum:</td>
-                  <td class="text-right"></td>
+                  <td class="text-right">#{invoice.shipping_date}</td>
                 </tr>
                 <tr>
                   <td class="text-right"></td>
-                  <td class="text-right"></td>
+                  <td class="text-right">#{invoice.shipping_end_date}</td>
                 </tr>
               </tbody>
             </table>
@@ -258,7 +294,7 @@ module Tfc
         end
 
         def build_asset!
-          RenderService.call!(
+          result = RenderService.call!(
             briefkopf: briefkopf_html,
             rucksendeangabe: "#{sender_address.line1} | #{sender_address.street} | #{sender_address.zipcode} #{sender_address.city}",
             vermerkzone: nil,
@@ -267,11 +303,28 @@ module Tfc
             textfeld: textfeld_html,
             seitenangabe: "Seite 1 / 1",
             fusszeile: fusszeile_html,
-            additional_css: additional_css
-          ).pdf
+            additional_css: additional_css,
+            title: invoice_number
+          )
+          return result.pdf, result.html
         end
 
         def build_voucher
+          Bgit::Accounting::Vouchers::Voucher.new(
+            # contact: invoice.owner.person,
+            kind: "sales_invoice",
+            number: invoice.invoice_number,
+            issue_date: invoice.invoice_date,
+            due_date: invoice.invoice_date + 14.days,
+            amount_cents: invoice.total_gross_amount_cents,
+            note: "#{invoice.line_items.first.name}: #{invoice.line_items.first.description}"
+          ).tap do |v|
+            v.asset.attach(io: StringIO.new(@result.asset), filename: invoice_filename, content_type: "application/pdf")
+          end
+        end
+
+        def invoice_filename
+          @invoice_filename ||= "invoice_#{invoice.invoice_number}.pdf"
         end
 
         # 4000 Echte Mitgliedsbeiträge
@@ -279,6 +332,22 @@ module Tfc
         #
         # Buchungssatz: 4000 Echte Mitgliedsbeiträge an 12000 Bank -> 100,00 €
         def build_journal
+          Keepr::Journal.new(
+            accountable: invoice.owner,
+            date: invoice.invoice_date,
+            keepr_postings_attributes: [
+              { keepr_account: account_4000, amount: invoice.total_gross_amount, side: 'credit' },
+              { keepr_account: account_1200, amount: invoice.total_gross_amount, side: 'debit' }
+            ]
+          )
+        end
+
+        def account_1200
+          @account_1200 ||= Bgit::Accounting::Accounting::Account.find_by!(number: "1200")
+        end
+        
+        def account_4000
+          @account_4000 ||= Bgit::Accounting::Accounting::Account.find_by!(number: "4000")
         end
 
         def save

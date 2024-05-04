@@ -29,7 +29,7 @@ module Tfc
           unless @membership_agreement.person.user.present?
             @result.user = build_user
             if @result.user.invalid?
-              add_error_and_say :user, "Could not build user. Errors: #{user.errors.full_messages.to_sentence}"
+              add_error_and_say :user, "Could not build user. Errors: #{@result.user.errors.full_messages.to_sentence}"
               return
             end
           end

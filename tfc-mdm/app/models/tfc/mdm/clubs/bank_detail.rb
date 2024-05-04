@@ -2,7 +2,7 @@ module Tfc::Mdm
   class Clubs::BankDetail < ApplicationRecord
     include Tfc::Mdm::Model::UuidConcern
 
-    belongs_to :club
+    belongs_to :club, class_name: "Tfc::Mdm::Clubs::Club"
 
     validates :account_holder, presence: true
     validates :bank_name, presence: true

@@ -8,7 +8,7 @@ module Tfc
           attr_accessor :invoices
         end
 
-        attr_accessor :memberships, :year, :club, :club_id
+        attr_accessor :memberships, :year, :club, :club_id, :invoice_date
 
         validates :memberships, presence: true
         validates :year, presence: true
@@ -20,7 +20,7 @@ module Tfc
         monetize :total_membership_fee_cents, numericality: { greater_than_or_equal_to: 0 }
 
         def club
-          @club ||= Tfc::Mdm::Club.find_by(id: club_id)
+          @club ||= Tfc::Mdm::Clubs::Club.find_by(id: club_id)
         end
 
         def memberships=(value)
@@ -72,6 +72,10 @@ module Tfc
           @total_membership_fee_cents ||= memberships.sum { |m| m.total_fee_for_year_cents(year) }
         end
 
+        def invoice_date
+          @invoice_date ||= Time.zone.now.to_date
+        end
+
         private
 
         def _perform
@@ -99,9 +103,13 @@ module Tfc
           say "Building invoice for #{membership.human}" do
             Bgit::Invoicing::Invoice.new(
               owner: membership.membership,
-              shipping_date: [membership.active_from, year_as_time.beginning_of_year].max,
-              shipping_end_date: [membership.active_to, year_as_time.end_of_year].min
-            )
+              invoice_date: invoice_date,
+              shipping_date: [(membership.active_from + 1.month).beginning_of_month, year_as_time.beginning_of_year].max,
+              shipping_end_date: [(membership.active_to - 1.month).end_of_month, year_as_time.end_of_year].min
+            ).tap do |invoice|
+              invoice.set_invoice_number
+              binding.pry if invoice.invalid?
+            end
           end
         end
   
